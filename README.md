@@ -2,6 +2,21 @@
 
 把扣球影片丟給 Claude，它會算出跳躍高度、擊球高度、球速，並輸出一支標註過的慢動作分析影片。
 
+## 環境部署
+
+需要 Python 3.10 以上（Windows；中文字型用系統內建的微軟正黑體）。
+
+```
+git clone https://github.com/chounima/SpikeLab.git
+cd SpikeLab
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+注意：
+- 影片和分析結果（`cases/*/out/`）不在 repo 裡。案例 `case.yaml` 的 `video` 欄位是原本那台機器上的路徑，要改成影片實際的位置。
+- 指令一律用專案裡的 `.venv\Scripts\python sl.py ...` 執行。
+
 ## 怎麼用
 
 在這個資料夾開 Claude Code，跟它說：

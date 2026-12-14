@@ -3,7 +3,9 @@
 使用者丟一支扣球影片，我分析跳躍、擊球、球速，最後輸出標註過的分析影片。
 過程是**來回補設定**：使用者會陸續提供身高、網高、時間點、球的結果，我改 `case.yaml` 重跑。
 
-Python：`D:/Python/SpikeLab/.venv/Scripts/python.exe`（下面簡寫 `py`），指令：`py sl.py <指令> <案例>`
+Python：專案資料夾裡的 `.venv/Scripts/python.exe`（下面簡寫 `py`），指令：`py sl.py <指令> <案例>`
+環境部署步驟見 README。`.venv` 不存在時先照 README 建好再開始。
+案例 `case.yaml` 的 `video` 是絕對路徑；開不了影片時先確認路徑，請使用者提供影片實際位置。
 
 ## 工作流程
 
