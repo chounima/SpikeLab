@@ -1,6 +1,58 @@
-"""把分析結果整理成一份 Markdown 報告（中文）。"""
+"""把分析結果整理成一份 Markdown 報告（中文），以及匯出參數檔。"""
+import datetime
+import subprocess
+
+import yaml
+
 from . import physics, track
-from .io import np_pts
+from .io import ROOT, np_pts
+
+
+def _r(x, n=3):
+    return None if x is None else round(float(x), n)
+
+
+def export_params(cfg, res, ability_rows, outputs, dest):
+    """匯出這次產生影片用的全部參數與結果（存檔紀錄；可重用的設定是 case.yaml）。"""
+    try:
+        commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
+                                capture_output=True, text=True).stdout.strip() or None
+    except OSError:
+        commit = None
+    jr, br = res["jump"] or {}, res["ball"] or {}
+    results = {
+        "fps": _r(res["fps"]),
+        "contact_frame": _r(res["contact_frame"], 2),
+        "jump": {k: _r(jr.get(k)) for k in ("air_time", "jump_h", "apex_frame", "contact_after_apex",
+                                            "reach", "contact_h", "above_net")} if jr else None,
+        "ball": ({"mode": br.get("mode"),
+                  **{k: _r(br.get(k)) for k in ("y_hit", "fwd", "lat", "drop", "d", "t_out", "t_net",
+                                                "net_frame", "vz0", "z_out")},
+                  "v0_kmh": _r(br["v0"] * 3.6, 1) if br.get("v0") else None,
+                  "v_avg_kmh": _r(br["v_avg"] * 3.6, 1) if br.get("v_avg") else None,
+                  "v_end_kmh": _r(br["v_end"] * 3.6, 1) if br.get("v_end") else None,
+                  "landing_past_net": _r(br["landing"]["past_net"]) if br.get("landing") else None}
+                 if br else None),
+        "v0_range_kmh": ([_r(min(r[2] for r in res["scenarios"]), 1), _r(max(r[2] for r in res["scenarios"]), 1)]
+                         if res["scenarios"] else None),
+        "ability": [{"item": n, "value": v, "level": lv, "note": note} for n, v, lv, note in ability_rows],
+    }
+    inputs = {k: v for k, v in cfg.items() if not k.startswith("_")}
+    doc = {
+        "exported_at": datetime.datetime.now().isoformat(timespec="seconds"),
+        "tool_commit": commit,
+        "case": cfg["_dir"].name,
+        "video": cfg["video"],
+        "video_sha1": cfg.get("video_sha1"),
+        "outputs": [p.name for p in outputs],
+        "inputs": inputs,
+        "results": results,
+    }
+    header = ("# SpikeLab 匯出參數（存檔紀錄）\n"
+              "# 同一支影片要重跑時，用的是 cases/<案例>/case.yaml，不是這個檔\n"
+              "# inputs = 產生影片當下的 case.yaml 內容；results = 計算結果\n")
+    dest.write_text(header + yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    return dest
 
 
 def analyze(cfg, video):
@@ -103,6 +155,9 @@ def markdown(cfg, res):
                 lo = min(r[2] for r in res["scenarios"])
                 hi = max(r[2] for r in res["scenarios"])
                 L += ["", f"剛擊出球速合理範圍：**{lo:.0f}–{hi:.0f} km/h**", ""]
+
+    from . import ability
+    L.append(ability.markdown(cfg, ability.evaluate(cfg, res)))
 
     L += ["## 假設清單", ""]
     for sec, key, lab in (("attack", "takeoff_dist_from_net_m", "起跳點離網"),

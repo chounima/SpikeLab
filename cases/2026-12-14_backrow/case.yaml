@@ -3,10 +3,12 @@
 
 name: 後排攻擊 2026-12-14
 video: D:/video_643437837245219090-BjCTByA5.mp4
+video_sha1: 3150df3cf46e0efdbd5ee8ce6324befc735388c3           # 影片指紋（自動產生，用來認出同一支影片）
 fps: null
 
 player:
   description: 深藍上衣、黑長褲，從畫面左側助跑
+  gender: male              # [提供]
   height_m: 1.72            # [提供]
   standing_reach_m: null
   reach_ratio: 1.32

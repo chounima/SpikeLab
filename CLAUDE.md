@@ -9,6 +9,12 @@ Python：專案資料夾裡的 `.venv/Scripts/python.exe`（下面簡寫 `py`）
 
 ## 工作流程
 
+### 先查：這支影片分析過了嗎？
+`py sl.py find --video <路徑>` 會比對影片指紋（改名、搬位置也認得出來）。
+- **有案例** → 直接用那個 `case.yaml`，**不要再問開場問題**。路徑不同就把 `video` 改成新路徑，然後 `analyze` / `video`。
+  使用者只是要補充或修正某個值時，改那一欄重跑即可。
+- **沒有** → 新影片，從步驟 0 開始。
+
 ### 步驟 0：校正（每支影片的角度、場地都不同，一定先做）
 1. `py sl.py new <日期_描述> --video <路徑>` → `py sl.py info <案例>`（fps、解析度）
 2. **一次問完**下面的「開場問題」，不要邊分析邊猜
@@ -44,8 +50,12 @@ Python：專案資料夾裡的 `.venv/Scripts/python.exe`（下面簡寫 `py`）
 - 對不上就是某個假設錯了：回頭問使用者，不要硬湊
 
 ### 步驟 4：輸出
-- `py sl.py video <案例>` → `out/analysis.mp4`、`out/poster.jpg`
-- 交付前用 Read 看 `poster.jpg`，確認標籤沒有重疊、數字合理
+- `py sl.py video <案例>` 一次產生：
+  - `out/analysis.mp4` 分析影片、`out/poster.jpg` 重點畫面
+  - `out/ability.png` 球員能力分析表（評等區間在 `spikelab/ability.py`，業餘參考值，依 `player.gender` 男女不同）
+  - `out/params.yaml` 這次匯出用的全部參數＋結果（存檔紀錄；可重用的設定是 `case.yaml`）
+  - `out/report.md`
+- 交付前用 Read 看 `poster.jpg` 和 `ability.png`，確認標籤沒有重疊、數字合理
 
 ## 錯路清單（2026-12-14 第一個案例踩過的，不要再犯）
 
@@ -71,7 +81,8 @@ Python：專案資料夾裡的 `.venv/Scripts/python.exe`（下面簡寫 `py`）
 - `spikelab/inspect.py`：sheet／grid／scale（給我看圖用）
 - `spikelab/track.py`：顏色追球（HSV 已調成適合動態模糊的淡色球）
 - `spikelab/physics.py`：跳躍、擊球高度、球速自洽解（空氣阻力 dv/dt=−kv²）、落點、敏感度
-- `spikelab/report.py`：Markdown 報告、缺少的參數清單
+- `spikelab/report.py`：Markdown 報告、缺少的參數清單、匯出參數檔
+- `spikelab/ability.py`：能力評等（1–5 級）與能力分析表圖卡
 - `spikelab/render.py`：分析影片與重點畫面
 - `cases/<案例>/case.yaml`：每個案例的所有設定；`out/` 是輸出
 - `cases/_template/case.yaml`：新案例範本（每個欄位都有註解）

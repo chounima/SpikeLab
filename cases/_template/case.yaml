@@ -7,10 +7,12 @@
 
 name: 未命名案例
 video: null                 # 影片完整路徑
-fps: null                   # null = 讀影片本身的 fps
+video_sha1: null            # 影片指紋（自動產生，用來認出同一支影片）
+fps: null                  # null = 讀影片本身的 fps
 
 player:
   description: null         # 哪一位是分析對象（衣服、位置）
+  gender: male              # [提供] male / female（能力分析表用不同的參考值）
   height_m: null            # [提供] 身高
   standing_reach_m: null    # [提供] 站立摸高；null 時用 身高 × reach_ratio
   reach_ratio: 1.32         # [假設] 摸高 / 身高 的一般比例

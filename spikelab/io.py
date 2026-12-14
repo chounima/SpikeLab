@@ -24,17 +24,65 @@ def load_case(name):
     return cfg
 
 
-def new_case(name, video):
+def video_sha1(path):
+    """影片指紋：檔案大小 + 開頭與結尾各 4MB 的 SHA1（改檔名、搬位置都認得出來）。"""
+    import hashlib
+    p = Path(path)
+    size = p.stat().st_size
+    h = hashlib.sha1(str(size).encode())
+    with open(p, "rb") as fh:
+        h.update(fh.read(4 << 20))
+        if size > 8 << 20:
+            fh.seek(-(4 << 20), 2)
+            h.update(fh.read())
+    return h.hexdigest()
+
+
+def find_cases(video):
+    """找出用同一支影片（指紋相同）的既有案例。"""
+    sha = video_sha1(video)
+    hits = []
+    for f in sorted(CASES.glob("*/case.yaml")):
+        if f.parent.name.startswith("_"):
+            continue
+        c = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+        if c.get("video_sha1") == sha:
+            hits.append(f.parent.name)
+    return sha, hits
+
+
+def new_case(name, video, force=False):
     d = CASES / name
     if d.exists():
         raise SystemExit(f"案例已存在：{d}")
+    sha, hits = find_cases(video)
+    if hits and not force:
+        raise SystemExit(f"這支影片已經有案例：{', '.join(hits)}\n"
+                         f"直接沿用：sl.py analyze {hits[0]}（真的要另開新案例才加 --force）")
     d.mkdir(parents=True)
     text = (CASES / "_template" / "case.yaml").read_text(encoding="utf-8")
     text = text.replace("name: 未命名案例", f"name: {name}")
     text = text.replace("video: null ", f"video: {Path(video).as_posix()} ")
+    text = text.replace("video_sha1: null", f"video_sha1: {sha}")
     (d / "case.yaml").write_text(text, encoding="utf-8")
     (d / "out").mkdir()
     return d
+
+
+def ensure_sha1(cfg):
+    """舊案例沒有指紋時補上（直接改文字，保留註解）。"""
+    if cfg.get("video_sha1"):
+        return cfg["video_sha1"]
+    sha = video_sha1(cfg["video"])
+    f = cfg["_dir"] / "case.yaml"
+    lines = f.read_text(encoding="utf-8").splitlines(keepends=True)
+    for i, ln in enumerate(lines):
+        if ln.startswith("video:"):
+            lines.insert(i + 1, f"video_sha1: {sha}           # 影片指紋（自動產生，用來認出同一支影片）\n")
+            break
+    f.write_text("".join(lines), encoding="utf-8")
+    cfg["video_sha1"] = sha
+    return sha
 
 
 def out_path(cfg, fname):

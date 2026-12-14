@@ -4,7 +4,8 @@
   D:/Python/SpikeLab/.venv/Scripts/python.exe D:/Python/SpikeLab/sl.py <指令> <案例> [選項]
 
 指令：
-  new     <案例> --video PATH          建立新案例（複製範本）
+  find    --video PATH                  這支影片是否已有案例（比對影片指紋）← 每次開始先跑
+  new     <案例> --video PATH [--force] 建立新案例（同影片已有案例時會擋下）
   info    <案例>                        影片資訊（fps、幀數、解析度、長度）
   sheet   <案例> --frames 40:90:2 [--crop x0,y0,x1,y1] [--scale 1.5] [--cols 6] [--grid 20] [--name xxx]
                                         多幀拼圖（找起跳/落地/觸球/球的位置）
@@ -15,14 +16,14 @@
   track   <案例> --frames 59:76 --start x,y [--roi x0,y0,x1,y1] [--gate 60]
                                         自動追球，印出可貼進 case.yaml 的座標
   analyze <案例>                        計算並輸出 out/report.md
-  video   <案例>                        輸出 out/analysis.mp4 ＋ out/poster.jpg
+  video   <案例>                        輸出 analysis.mp4、poster.jpg、ability.png（能力分析表）、params.yaml（匯出參數）
   all     <案例>                        analyze ＋ video
 """
 import argparse
 import sys
 
-from spikelab import inspect, report, track
-from spikelab.io import imwrite, load_case, new_case, open_video, out_path, np_pts
+from spikelab import ability, inspect, report, track
+from spikelab.io import ensure_sha1, find_cases, imwrite, load_case, new_case, open_video, out_path
 
 
 def rng(s):
@@ -88,11 +89,18 @@ def cmd_analyze(a, quiet=False):
 def cmd_video(a):
     from spikelab.render import Renderer
     cfg, v, res = cmd_analyze(a, quiet=True)
+    ensure_sha1(cfg)
     r = Renderer(cfg, v, res)
     dest, codec, fr = r.video(out_path(cfg, "analysis.mp4"))
     print(f"{dest}（{codec}，第 {fr[0]}–{fr[1]} 幀）")
     pp, keys = r.poster(out_path(cfg, "poster.jpg"))
     print(f"{pp}（重點幀 {keys}）")
+    rows = ability.evaluate(cfg, res)
+    outs = [dest, pp, out_path(cfg, "report.md")]
+    if rows:
+        outs.append(ability.card(cfg, rows, out_path(cfg, "ability.png")))
+        print(outs[-1])
+    print(report.export_params(cfg, res, rows, outs, out_path(cfg, "params.yaml")))
 
 
 def cmd_all(a):
@@ -101,13 +109,21 @@ def cmd_all(a):
 
 
 def cmd_new(a):
-    print(new_case(a.case, a.video))
+    print(new_case(a.case, a.video, a.force))
+
+
+def cmd_find(a):
+    sha, hits = find_cases(a.video)
+    print(f"影片指紋 {sha}")
+    print(f"已有案例：{', '.join(hits)}（直接沿用 case.yaml，不用再問）" if hits else "沒有案例 → 新影片，從步驟 0 開始")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("new"); s.add_argument("case"); s.add_argument("--video", required=True); s.set_defaults(fn=cmd_new)
+    s = sub.add_parser("new"); s.add_argument("case"); s.add_argument("--video", required=True)
+    s.add_argument("--force", action="store_true"); s.set_defaults(fn=cmd_new)
+    s = sub.add_parser("find"); s.add_argument("--video", required=True); s.set_defaults(fn=cmd_find)
     for name, fn in (("info", cmd_info), ("analyze", cmd_analyze), ("video", cmd_video), ("all", cmd_all)):
         s = sub.add_parser(name); s.add_argument("case"); s.set_defaults(fn=fn)
     s = sub.add_parser("sheet"); s.add_argument("case"); s.add_argument("--frames", required=True)
