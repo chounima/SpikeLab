@@ -1,0 +1,64 @@
+# 第一個案例：2026-12-14 後排攻擊（女網）
+# 這份是對話中逐步補設定後的最終值
+
+name: 後排攻擊 2026-12-14
+video: D:/video_643437837245219090-BjCTByA5.mp4
+fps: null
+
+player:
+  description: 深藍上衣、黑長褲，從畫面左側助跑
+  height_m: 1.72            # [提供]
+  standing_reach_m: null
+  reach_ratio: 1.32
+
+court:
+  net_height_m: 2.24        # [提供] 女網
+
+attack:
+  type: back_row            # [提供] 三米線後起跳
+  takeoff_frame: 50         # [量測]
+  landing_frame: 68         # [量測]
+  contact_frame: 60.5       # [量測] 第 60→61 幀球轉向
+  contact_time_s: 2.02      # [提供]
+  takeoff_dist_from_net_m: 3.3   # [假設] 三米線後約 0.3m
+  landing_dist_from_net_m: 1.4   # [假設]
+
+camera:
+  view: behind
+  dist_to_net_m: 12.5       # [假設]
+  height_m: 1.3             # [假設]
+
+scale:
+  cm_per_px: 1.18           # [量測] 網面 1m ≈ 80px（1.1–1.25 取中間）
+  source: 網面上下緣約 80 像素 = 1.0m（第 64 幀，x≈450）
+
+ball:
+  hit_px: [400, 508]
+  track_px:
+    61: [408, 516]
+    62: [440, 523]
+    63: [472, 532]
+    64: [489, 541]
+    65: [507, 555]
+    66: [528, 565]
+    67: [552, 575]
+  uncertain_px:
+    69: [579, 600]
+    70: [587, 609]
+  visible_until_frame: 67
+  net_cross_height_m: 2.45  # [假設] 經過攔網手手邊、網上緣略高
+  net_cross_frame: null
+  lateral_offset_m: null    # 用橫向速度自洽求解
+  drag_k: 0.03
+  outcome:
+    type: hit_player
+    time_s: 2.50            # [提供]
+    dist_past_net_m: 6.0    # [提供] 底線和三米線中間
+    note: 接球者被打到後彈飛；接球者被我方隊友擋住，影片看不到
+
+render:
+  crop: [0, 300, 720, 860]
+  frames: [40, 90]
+  slow: 4
+  hold_frames: [61, 67, 75]
+  captions: []

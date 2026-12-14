@@ -1,0 +1,59 @@
+# ============================================================
+# SpikeLab 案例設定檔
+# 每一欄都標了來源類型，報告裡會照這個區分：
+#   [量測] 從影片量到   [提供] 使用者告訴我的   [假設] 沒資料時的合理值
+# 留 null 的欄位：程式會用預設值或略過該項分析，並在報告裡註明
+# ============================================================
+
+name: 未命名案例
+video: null                 # 影片完整路徑
+fps: null                   # null = 讀影片本身的 fps
+
+player:
+  description: null         # 哪一位是分析對象（衣服、位置）
+  height_m: null            # [提供] 身高
+  standing_reach_m: null    # [提供] 站立摸高；null 時用 身高 × reach_ratio
+  reach_ratio: 1.32         # [假設] 摸高 / 身高 的一般比例
+
+court:
+  net_height_m: 2.43        # [提供] 男網 2.43 / 女網 2.24 / 混網常用 2.35
+
+attack:
+  type: front_row           # front_row（前排）/ back_row（後排，三米線後起跳）
+  takeoff_frame: null       # [量測] 腳離地的第一幀
+  landing_frame: null       # [量測] 腳回到地面的那一幀
+  contact_frame: null       # [量測] 球方向突然轉彎的位置，可用小數（如 60.5）
+  contact_time_s: null      # [提供] 若使用者給觸球秒數，優先於 contact_frame
+  takeoff_dist_from_net_m: null   # [假設/提供] 起跳點離網；後排預設 3.3、前排預設 1.0
+  landing_dist_from_net_m: null   # [假設/提供]
+
+camera:
+  view: behind              # behind（從後面拍）/ side（側拍）/ front
+  dist_to_net_m: null       # [假設] 鏡頭到網的距離
+  height_m: null            # [假設] 鏡頭高度
+
+scale:
+  cm_per_px: null           # [量測] 每像素幾公分（在網子那個深度）
+  source: null              # 怎麼量的，例如「網面 1m ≈ 80px」
+
+ball:
+  hit_px: null              # [量測] 觸球瞬間球的位置 [x, y]（原始影片像素）
+  track_px: {}              # [量測] {幀: [x, y]}，觸球後看得到的球
+  uncertain_px: {}          # [量測] 隱約可見、不確定的點，只畫虛線、不進計算
+  visible_until_frame: null # 最後一個可靠點的幀
+  net_cross_height_m: null  # [假設] 球過網時的高度；null = 網高 + 0.2
+  net_cross_frame: null     # [量測] 沒有 outcome 時，用球過網的幀來估往前速度
+  lateral_offset_m: null    # [假設] 球的總橫向偏移；null = 用 track_px 的橫向速度自洽求解
+  drag_k: 0.03              # [假設] 空氣阻力係數（1/m），排球約 0.02–0.04
+  outcome:
+    type: null              # hit_player（打到人）/ landed（落地）/ blocked（被攔）/ null
+    time_s: null            # [提供] 發生的影片秒數
+    dist_past_net_m: null   # [提供] 發生位置過網多遠（對方場為正）
+    note: null              # 例如「接球者在底線和三米線中間，大腿高度」
+
+render:
+  crop: null                # [x0, y0, x1, y1] 影片要裁的範圍；null = 整個畫面
+  frames: null              # [起, 迄] 要輸出的幀範圍；null = 起跳前 10 幀到 outcome 後 15 幀
+  slow: 4                   # 每幀重複幾次（4 = 0.25 倍慢動作）
+  hold_frames: []           # 在這些幀停 1 秒；空的 = 觸球、可見最後一幀、outcome
+  captions: []              # 自訂字幕 [[起始幀, "文字"], ...]；空的 = 自動產生
