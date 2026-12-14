@@ -98,7 +98,7 @@ def cmd_video(a):
     rows = ability.evaluate(cfg, res)
     outs = [dest, pp, out_path(cfg, "report.md")]
     if rows:
-        outs.append(ability.card(cfg, rows, out_path(cfg, "ability.png")))
+        outs.append(ability.card(cfg, rows, res, out_path(cfg, "ability.png")))
         print(outs[-1])
     print(report.export_params(cfg, res, rows, outs, out_path(cfg, "params.yaml")))
 

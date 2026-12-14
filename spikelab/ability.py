@@ -78,46 +78,112 @@ def evaluate(cfg, res):
     return rows
 
 
-def summary(rows):
-    rated = [r for r in rows if r[2] is not None]
-    if not rated:
-        return [], [], "待加強"
-    best = sorted(rated, key=lambda r: -r[2])
-    strengths = [r[0] for r in best if r[2] >= 4]
-    weak = [r[0] for r in reversed(best) if r[2] <= 2]
-    if not weak:
-        lo = min(r[2] for r in rated)
-        if lo < max(r[2] for r in rated):
-            weak = [r[0] for r in rated if r[2] == lo]
-            strengths = [n for n in strengths if n not in weak]
-            return strengths, weak, "相對弱項"
-    return strengths, weak, "待加強"
+
+def advice(cfg, res, rows):
+    """建言：從數字自動產生 ＋ case.yaml 的 coaching（看影片後的技術觀察）。
+    每條一行：「重點：說明 → 怎麼改」。回傳 (優點, 缺點與建議, 拍攝建議)。
+    """
+    jr, br = res["jump"] or {}, res["ball"] or {}
+    lv = {r[0]: r[2] for r in rows}
+    pros, cons, tips = [], [], []
+
+    if lv.get("擊球時機") is not None:
+        ms = jr["contact_after_apex"] * 1000
+        side = "晚" if ms > 0 else "早"
+        if lv["擊球時機"] >= 4:
+            pros.append(f"擊球時機好：最高點附近觸球（{side} {abs(ms):.0f} ms），跳的高度都用上")
+        elif lv["擊球時機"] <= 2:
+            fix = "早一點起跳" if ms > 0 else "晚一點起跳"
+            cons.append(f"擊球時機偏{side} {abs(ms):.0f} ms：少了 {jr['height_loss'] * 100:.0f} cm 高度 → {fix}")
+    if lv.get("擊球高度") is not None:
+        an = jr["above_net"] * 100
+        if lv["擊球高度"] >= 4:
+            pros.append(f"擊球點高：約 {jr['contact_h']:.2f} m，高出網 {an:.0f} cm")
+        elif lv["擊球高度"] <= 2:
+            cons.append(f"擊球點偏低：只高出網 {an:.0f} cm → 在最高點、手臂伸直擊球")
+    if lv.get("跳躍高度") is not None:
+        cm = jr["jump_h"] * 100
+        if lv["跳躍高度"] >= 4:
+            pros.append(f"彈跳好：重心上升約 {cm:.0f} cm")
+        elif lv["跳躍高度"] <= 3:
+            cons.append(f"跳躍 {cm:.0f} cm（{LEVELS[lv['跳躍高度']]}）→ 練最後兩步煞車、擺臂，加強下肢爆發力")
+    if lv.get("球速") is not None:
+        v = br["v0"] * 3.6
+        if lv["球速"] >= 4:
+            pros.append(f"球速佳：剛擊出約 {v:.0f} km/h")
+        elif lv["球速"] <= 2:
+            cons.append(f"球速偏慢：約 {v:.0f} km/h → 完整揮臂、手腕下壓、在最高點擊球")
+    if br.get("landing"):
+        pn = br["landing"]["past_net"]
+        if pn > 9:
+            cons.append(f"球會出界：沒人碰會落在過網 {pn:.1f} m → 加大下壓或收一點力")
+        elif lv.get("落點深度", 0) >= 4:
+            pros.append(f"落點深：沒人碰會落在過網 {pn:.1f} m，在對方後場")
+    if cfg["attack"].get("type") == "back_row" and jr.get("contact_h") and br.get("y_hit"):
+        from .physics import max_down_angle
+        ang = max_down_angle(jr["contact_h"], br["y_hit"], cfg["court"]["net_height_m"])
+        if ang < 15:
+            cons.append(f"後排下壓空間只有 {ang:.0f}°：球近乎平飛 → 靠球速和落點，打後場空檔或兩人中間")
+
+    cam = cfg.get("camera") or {}
+    if cam.get("view") != "side":
+        tips.append("從側面、靠近、不隔網拍：能直接量觸球點離網、看手臂是否伸直、手腕是否下壓")
+    if res["fps"] < 50:
+        tips.append(f"開 120fps 慢動作（目前 {res['fps']:.0f}fps），起跳、觸球幀會更準")
+    if not cfg["player"].get("standing_reach_m"):
+        tips.append("量一下站立摸高：擊球高度不用再靠身高比例推估")
+
+    co = cfg.get("coaching") or {}
+    pros += co.get("pros") or []
+    cons += co.get("cons") or []
+    tips += co.get("filming") or []
+    return pros, cons, tips
 
 
-def markdown(cfg, rows):
+def _ref(cfg):
+    g = "女" if cfg["player"].get("gender") == "female" else "男"
+    return f"業餘{g}子參考值"
+
+
+def markdown(cfg, rows, res):
     if not rows:
         return ""
-    g = "女" if cfg["player"].get("gender") == "female" else "男"
-    L = ["## 球員能力分析表", "", f"（業餘{g}子參考值，不是官方標準）", "",
+    L = ["## 球員能力分析表", "", f"（{_ref(cfg)}，不是官方標準）", "",
          "| 項目 | 數值 | 等級 | 說明 |", "|---|---|---|---|"]
     for name, val, lv, note in rows:
         stars = "—" if lv is None else "★" * lv + "☆" * (5 - lv) + f" {LEVELS[lv]}"
         L.append(f"| {name} | {val} | {stars} | {note} |")
-    s, w, wl = summary(rows)
-    L.append("")
-    if s:
-        L.append(f"- **強項：**{'、'.join(s)}")
-    if w:
-        L.append(f"- **{wl}：**{'、'.join(w)}")
+    pros, cons, tips = advice(cfg, res, rows)
+    for title, items in (("優點", pros), ("缺點與建議", cons), ("拍攝建議", tips)):
+        if items:
+            L += ["", f"### {title}", ""] + [f"- {x}" for x in items]
     return "\n".join(L) + "\n"
 
 
-def card(cfg, rows, dest):
-    """能力分析表圖卡（PNG）。"""
-    f = {s: ImageFont.truetype(FONT, s) for s in (22, 26, 30)}
+def _wrap(text, font, width, d):
+    lines, cur = [], ""
+    for ch in text:
+        if d.textlength(cur + ch, font=font) > width:
+            lines.append(cur)
+            cur = "　" + ch
+        else:
+            cur += ch
+    return lines + [cur] if cur else lines
+
+
+def card(cfg, rows, res, dest):
+    """能力分析表圖卡（PNG）：評等表 ＋ 優點／缺點與建議／拍攝建議。"""
+    f = {s: ImageFont.truetype(FONT, s) for s in (22, 24, 26, 30)}
     fb = {s: ImageFont.truetype(FONT_BOLD, s) for s in (26, 30, 34, 40)}
     W, row_h, top = 1200, 84, 190
-    H = top + row_h * len(rows) + 170
+    pros, cons, tips = advice(cfg, res, rows)
+    sections = [("優點", pros, (40, 130, 200)), ("缺點與建議", cons, (210, 70, 60)),
+                ("拍攝建議", tips, (110, 110, 110))]
+    meas = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    laid = [(t, [_wrap("• " + x, f[24], W - 100, meas) for x in items], c) for t, items, c in sections if items]
+    adv_h = sum(50 + sum(len(b) for b in bl) * 36 + 10 for _, bl, _ in laid)
+    H = top + row_h * len(rows) + 20 + adv_h + 60
+
     img = Image.new("RGB", (W, H), (250, 250, 246))
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, W, 120], fill=(28, 40, 70))
@@ -147,14 +213,17 @@ def card(cfg, rows, dest):
                 d.rectangle([x, y + 16, x + 32, y + 44], fill=colors[lv] if k < lv else (220, 220, 215))
             d.text((cols[2] + 210, y + 14), LEVELS[lv], font=fb[26], fill=colors[lv])
         d.text((cols[3], y + 16), note, font=f[22], fill=(80, 80, 80))
-    s, w, wl = summary(rows)
-    y = top + len(rows) * row_h + 10
-    if s:
-        d.text((36, y), "強項：" + "、".join(s), font=fb[30], fill=(40, 130, 200))
-        y += 46
-    if w:
-        d.text((36, y), f"{wl}：" + "、".join(w), font=fb[30], fill=(210, 70, 60))
-    g = "女" if cfg["player"].get("gender") == "female" else "男"
-    d.text((36, H - 40), f"評等為業餘{g}子參考值；數字來源與誤差見 report.md", font=f[22], fill=(130, 130, 130))
+
+    y = top + len(rows) * row_h + 20
+    for title, blocks, col in laid:
+        d.rectangle([30, y + 6, 38, y + 38], fill=col)
+        d.text((50, y), title, font=fb[30], fill=col)
+        y += 50
+        for bl in blocks:
+            for ln in bl:
+                d.text((50, y), ln, font=f[24], fill=(40, 40, 40))
+                y += 36
+        y += 10
+    d.text((36, H - 40), f"評等為{_ref(cfg)}；數字來源與誤差見 report.md", font=f[22], fill=(130, 130, 130))
     imwrite(dest, cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR))
     return dest

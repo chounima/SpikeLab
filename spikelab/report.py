@@ -37,6 +37,9 @@ def export_params(cfg, res, ability_rows, outputs, dest):
                          if res["scenarios"] else None),
         "ability": [{"item": n, "value": v, "level": lv, "note": note} for n, v, lv, note in ability_rows],
     }
+    from . import ability
+    pros, cons, tips = ability.advice(cfg, res, ability_rows)
+    results["advice"] = {"優點": pros, "缺點與建議": cons, "拍攝建議": tips}
     inputs = {k: v for k, v in cfg.items() if not k.startswith("_")}
     doc = {
         "exported_at": datetime.datetime.now().isoformat(timespec="seconds"),
@@ -157,7 +160,7 @@ def markdown(cfg, res):
                 L += ["", f"剛擊出球速合理範圍：**{lo:.0f}–{hi:.0f} km/h**", ""]
 
     from . import ability
-    L.append(ability.markdown(cfg, ability.evaluate(cfg, res)))
+    L.append(ability.markdown(cfg, ability.evaluate(cfg, res), res))
 
     L += ["## 假設清單", ""]
     for sec, key, lab in (("attack", "takeoff_dist_from_net_m", "起跳點離網"),

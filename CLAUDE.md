@@ -49,10 +49,17 @@ Python：專案資料夾裡的 `.venv/Scripts/python.exe`（下面簡寫 `py`）
 - **一定要對照**：報告裡的「過網幀」「第 N 幀位置」要跟畫面一致（例如球過網時是否在攔網手手邊）
 - 對不上就是某個假設錯了：回頭問使用者，不要硬湊
 
+### 步驟 3.5：技術觀察（寫進 `coaching`）
+看 sheet 時把數字算不出來的動作觀察寫進 `case.yaml` 的 `coaching.pros / cons / filming`：
+助跑節奏、擺臂、拉弓時機、空中姿勢、手臂是否伸直、手腕下壓、擊球方向、落地動作。
+- 每條一行、簡短：「重點：說明 → 怎麼改」（缺點一定要附改法）
+- 不要和自動產生的建言重複（自動的：擊球時機、擊球點高度、跳躍、球速、落點、後排下壓空間、拍攝角度／fps／摸高）
+- 看不清楚的不要寫成結論；寫進 filming（例如「側拍才能確認手腕」）
+
 ### 步驟 4：輸出
 - `py sl.py video <案例>` 一次產生：
   - `out/analysis.mp4` 分析影片、`out/poster.jpg` 重點畫面
-  - `out/ability.png` 球員能力分析表（評等區間在 `spikelab/ability.py`，業餘參考值，依 `player.gender` 男女不同）
+  - `out/ability.png` 球員能力分析表：1–5 級評等＋優點／缺點與建議／拍攝建議（評等區間與自動建言在 `spikelab/ability.py`，依 `player.gender` 男女不同）
   - `out/params.yaml` 這次匯出用的全部參數＋結果（存檔紀錄；可重用的設定是 `case.yaml`）
   - `out/report.md`
 - 交付前用 Read 看 `poster.jpg` 和 `ability.png`，確認標籤沒有重疊、數字合理

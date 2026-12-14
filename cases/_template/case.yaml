@@ -53,6 +53,11 @@ ball:
     dist_past_net_m: null   # [提供] 發生位置過網多遠（對方場為正）
     note: null              # 例如「接球者在底線和三米線中間，大腿高度」
 
+coaching:                   # 看影片後的技術觀察（數字算不出來的），每條一行「重點：說明 → 怎麼改」
+  pros: []                  # 優點
+  cons: []                  # 缺點與建議
+  filming: []               # 拍攝建議（自動建議之外的）
+
 render:
   crop: null                # [x0, y0, x1, y1] 影片要裁的範圍；null = 整個畫面
   frames: null              # [起, 迄] 要輸出的幀範圍；null = 起跳前 10 幀到 outcome 後 15 幀
