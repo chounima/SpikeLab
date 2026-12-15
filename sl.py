@@ -16,14 +16,18 @@
   track   <案例> --frames 59:76 --start x,y [--roi x0,y0,x1,y1] [--gate 60]
                                         自動追球，印出可貼進 case.yaml 的座標
   analyze <案例>                        計算並輸出 out/report.md
-  video   <案例>                        輸出 analysis.mp4、poster.jpg、ability.png（能力分析表）、params.yaml（匯出參數）
+  video   <案例>                        輸出 analysis.mp4、clip.mp4（原速無標註特寫）、poster.jpg、ability.png（能力分析表）、params.yaml（匯出參數）
   all     <案例>                        analyze ＋ video
+  locate  <案例> --frame 76 --px 277,491 [--height 0]
+                                        像素 → 場地位置（離網、橫向）；腳 = 高度 0。需要 camera.model
+  receive <案例>                        接球分析：receive_report.md、receive_analysis.mp4、receive_clip.mp4（原速無標註特寫）、
+                                        receive_poster.jpg、receive_ability.png、receive_params.yaml（需要 receive 區塊）
 """
 import argparse
 import sys
 
 from spikelab import ability, inspect, report, track
-from spikelab.io import ensure_sha1, find_cases, imwrite, load_case, new_case, open_video, out_path
+from spikelab.io import ensure_sha1, export_clip, find_cases, imwrite, load_case, new_case, open_video, out_path
 
 
 def rng(s):
@@ -95,8 +99,10 @@ def cmd_video(a):
     print(f"{dest}（{codec}，第 {fr[0]}–{fr[1]} 幀）")
     pp, keys = r.poster(out_path(cfg, "poster.jpg"))
     print(f"{pp}（重點幀 {keys}）")
+    cl, _, fr = export_clip(v, r.crop, r.default_range(), out_path(cfg, "clip.mp4"))
+    print(f"{cl}（原速、無標註，第 {fr[0]}–{fr[1]} 幀）")
     rows = ability.evaluate(cfg, res)
-    outs = [dest, pp, out_path(cfg, "report.md")]
+    outs = [dest, cl, pp, out_path(cfg, "report.md")]
     if rows:
         outs.append(ability.card(cfg, rows, res, out_path(cfg, "ability.png")))
         print(outs[-1])
@@ -138,9 +144,11 @@ def cmd_receive(a):
     print(f"{dest}（{codec}，第 {fr[0]}–{fr[1]} 幀）")
     pp, keys = rr.poster(out_path(cfg, "receive_poster.jpg"))
     print(f"{pp}（重點幀 {keys}）")
+    cl, codec, fr = export_clip(v, rr.crop, rr.default_range(), out_path(cfg, "receive_clip.mp4"))
+    print(f"{cl}（原速、無標註，第 {fr[0]}–{fr[1]} 幀）")
     cp = receive.card(cfg, r, rows, out_path(cfg, "receive_ability.png"))
     print(cp)
-    print(receive.export(cfg, r, rows, [rp, dest, pp, cp], out_path(cfg, "receive_params.yaml")))
+    print(receive.export(cfg, r, rows, [rp, dest, cl, pp, cp], out_path(cfg, "receive_params.yaml")))
 
 
 def cmd_all(a):

@@ -1,0 +1,234 @@
+# SpikeLab 接球分析匯出參數（存檔紀錄；重跑用 case.yaml）
+exported_at: '2026-12-15T14:34:54'
+case: 2026-12-15_v2
+video: D:/volleyball2.mp4
+video_sha1: e2482e1b0212a675371794dd46850f80d1f54ebf
+outputs:
+- receive_report.md
+- receive_analysis.mp4
+- receive_clip.mp4
+- receive_poster.jpg
+- receive_ability.png
+inputs:
+  receive:
+    player:
+      name: 背號 1 號
+      description: 我方後排、背對鏡頭的 1 號女生，在三米線和底線中間接起扣球
+      gender: female
+      height_m: null
+    attack_contact_frame: null
+    ready_frame: 24
+    contact_time_s: 1.345
+    incoming_kmh: null
+    contact:
+      feet_px:
+      - 118
+      - 531
+      feet_frame: 38
+      forward_m: 0.5
+      height_m: 0.7
+    contact_weight: 10
+    pass_track_px:
+      43:
+      - 140
+      - 380
+      44:
+      - 139
+      - 362
+      45:
+      - 155
+      - 341
+      46:
+      - 159
+      - 327
+      47:
+      - 167
+      - 309
+      48:
+      - 166
+      - 301
+      50:
+      - 188
+      - 283
+      51:
+      - 184
+      - 264
+      52:
+      - 188
+      - 257
+      53:
+      - 189
+      - 256
+      54:
+      - 201
+      - 246
+      55:
+      - 204
+      - 243
+      56:
+      - 200
+      - 236
+      57:
+      - 202
+      - 235
+      58:
+      - 207
+      - 236
+      59:
+      - 215
+      - 233
+      60:
+      - 218
+      - 233
+      61:
+      - 220
+      - 235
+      62:
+      - 223
+      - 235
+      63:
+      - 228
+      - 235
+      64:
+      - 228
+      - 236
+      65:
+      - 230
+      - 237
+      66:
+      - 234
+      - 245
+      67:
+      - 235
+      - 246
+      68:
+      - 239
+      - 250
+      69:
+      - 244
+      - 256
+      70:
+      - 251
+      - 262
+      71:
+      - 251
+      - 268
+      72:
+      - 252
+      - 277
+      73:
+      - 255
+      - 284
+      74:
+      - 257
+      - 292
+      75:
+      - 262
+      - 300
+      76:
+      - 261
+      - 312
+      77:
+      - 268
+      - 318
+      78:
+      - 271
+      - 331
+      79:
+      - 276
+      - 339
+    setter:
+      frame: 83
+      feet_px:
+      - 277
+      - 491
+      feet_frame: 76
+      height_m: 1.85
+      anchor_weight: 20
+    target:
+      dist_from_net_m: 1.0
+      lateral_m: null
+    coaching:
+      pros: []
+      cons:
+      - 接完幾乎坐下去（第 44–51 幀）：重心掉太低、下一拍起不來 → 屈膝吸收就好，接完馬上回準備姿勢
+      filming: []
+    render:
+      crop:
+      - 0
+      - 150
+      - 512
+      - 620
+      frames: null
+      slow: 3
+      hold_frames: []
+      captions: []
+  camera:
+    view: front
+    dist_to_net_m: 12.0
+    height_m: 0.96
+    model:
+      focal_px: 660
+      cx: null
+      horizon_y: 420
+      ref_frame: 27
+      pan_band:
+      - 150
+      - 330
+results:
+  contact_frame: 40.35
+  attack_contact_frame: 27.6
+  reaction_s: 0.425
+  ready_lead_s: 0.12
+  v_in_kmh: 67.6
+  v_out_kmh: 31.0
+  absorb: 0.458
+  out_angle_deg: 67.9
+  fit_state:
+  - 6.921
+  - -1.669
+  - 0.718
+  - 2.989
+  - 1.234
+  - 7.98
+  fit_rms_px: 3.6
+  apex_m: 3.637
+  apex_frame: 63.0
+  dest_from_net_m: 1.961
+  dest_src: 舉球員位置
+  ability:
+  - item: 反應時間
+    value: 0.42 秒
+    level: null
+    note: 對方觸球 → 接到球（球速決定，不評等）
+  - item: 來球速度
+    value: 68 km/h
+    level: null
+    note: 到手上時（扣球模型到達時球速）
+  - item: 判斷時機
+    value: 早 120 ms
+    level: 3
+    note: 對方觸球前多久降好重心
+  - item: 卸力
+    value: 剩 46%
+    level: 4
+    note: 來球 68 → 接起 31 km/h
+  - item: 一傳高度
+    value: 3.6 m
+    level: 5
+    note: 最高點，接球後 0.76 秒
+  - item: 到位
+    value: 離網 2.0 m
+    level: 4
+    note: 目標離網 1 m（舉球員位置）
+  advice:
+    優點:
+    - 卸力好：68 km/h 的來球接成 31 km/h
+    - 一傳夠高：最高約 3.6 m，舉球員有時間到位
+    - 到位：送到離網約 2.0 m，接近目標 1 m
+    缺點與建議:
+    - 降重心偏晚：對方觸球前只早 120 ms → 對方舉球一出手就壓低重心、站上球路
+    - 接完幾乎坐下去（第 44–51 幀）：重心掉太低、下一拍起不來 → 屈膝吸收就好，接完馬上回準備姿勢
+    拍攝建議:
+    - 從接球者正面或斜前方拍：看得到手臂平台角度、手肘是否伸直、用哪裡接到
+    - 開 120fps 慢動作（目前 30fps），接球瞬間會更準

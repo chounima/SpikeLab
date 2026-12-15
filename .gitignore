@@ -1,5 +1,9 @@
 .venv/
 __pycache__/
 *.pyc
-cases/*/out/
+# 原始影片不進 repo；分析輸出（cases/*/out/）要進
 *.mp4
+!cases/*/out/*.mp4
+# 分析過程用的工作圖不進 repo
+cases/*/out/sheet_*
+cases/*/out/grid_*

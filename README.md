@@ -15,7 +15,7 @@ python -m venv .venv
 ```
 
 注意：
-- 影片和分析結果（`cases/*/out/`）不在 repo 裡。案例 `case.yaml` 的 `video` 欄位是原本那台機器上的路徑，要改成影片實際的位置。
+- 原始影片不在 repo 裡（分析結果 `cases/*/out/` 有；過程用的 `sheet_*`、`grid_*` 工作圖沒有）。案例 `case.yaml` 的 `video` 欄位是原本那台機器上的路徑，要重跑時改成影片實際的位置。
 - 指令一律用專案裡的 `.venv\Scripts\python sl.py ...` 執行。
 
 ## 怎麼用
@@ -37,12 +37,14 @@ Claude 會：
 `cases/<案例>/out/`：
 - `report.md`：數字報告（每個數字標了來源：量測／提供／假設／推算）
 - `analysis.mp4`：慢動作分析影片（上：原始畫面＋球的軌跡；下：側視圖＋即時球速）
+- `clip.mp4`：沒有加工的原速特寫片段（跟分析影片同一個裁切範圍、同一段時間）
 - `poster.jpg`：重點畫面（觸球、最後看得到、結果）
 - `ability.png`：球員能力分析表（跳躍、擊球高度、擊球時機、球速、落點深度，1–5 級）
 - `params.yaml`：產生這次影片用的全部參數與結果
 
 接球分析（跟 Claude 說「改分析接球的那位」）另外輸出：
 - `receive_report.md`、`receive_analysis.mp4`（上：一傳軌跡；下：來球、接球者、一傳弧線、舉球員、一傳目標區）
+- `receive_clip.mp4`：沒有加工的原速特寫片段
 - `receive_poster.jpg`：重點畫面（接球、一傳最高點、舉球）
 - `receive_ability.png`：接球能力分析表（判斷時機、卸力、一傳高度、到位，1–5 級）
 - `receive_params.yaml`

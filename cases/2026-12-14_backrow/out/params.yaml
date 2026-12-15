@@ -1,0 +1,184 @@
+# SpikeLab 匯出參數（存檔紀錄）
+# 同一支影片要重跑時，用的是 cases/<案例>/case.yaml，不是這個檔
+# inputs = 產生影片當下的 case.yaml 內容；results = 計算結果
+exported_at: '2026-12-15T14:34:32'
+tool_commit: e33f1eb
+case: 2026-12-14_backrow
+video: D:/video_643437837245219090-BjCTByA5.mp4
+video_sha1: 3150df3cf46e0efdbd5ee8ce6324befc735388c3
+outputs:
+- analysis.mp4
+- clip.mp4
+- poster.jpg
+- report.md
+- ability.png
+inputs:
+  name: 後排攻擊 2026-12-14
+  video: D:/video_643437837245219090-BjCTByA5.mp4
+  video_sha1: 3150df3cf46e0efdbd5ee8ce6324befc735388c3
+  fps: null
+  player:
+    description: 深藍上衣、黑長褲，從畫面左側助跑
+    gender: male
+    height_m: 1.72
+    standing_reach_m: null
+    reach_ratio: 1.32
+  court:
+    net_height_m: 2.24
+  attack:
+    type: back_row
+    takeoff_frame: 50
+    landing_frame: 68
+    contact_frame: 60.5
+    contact_time_s: 2.02
+    takeoff_dist_from_net_m: 3.3
+    landing_dist_from_net_m: 1.4
+  camera:
+    view: behind
+    dist_to_net_m: 12.5
+    height_m: 1.3
+  scale:
+    cm_per_px: 1.18
+    source: 網面上下緣約 80 像素 = 1.0m（第 64 幀，x≈450）
+  ball:
+    hit_px:
+    - 400
+    - 508
+    track_px:
+      61:
+      - 408
+      - 516
+      62:
+      - 440
+      - 523
+      63:
+      - 472
+      - 532
+      64:
+      - 489
+      - 541
+      65:
+      - 507
+      - 555
+      66:
+      - 528
+      - 565
+      67:
+      - 552
+      - 575
+    uncertain_px:
+      69:
+      - 579
+      - 600
+      70:
+      - 587
+      - 609
+    visible_until_frame: 67
+    net_cross_height_m: 2.45
+    net_cross_frame: null
+    lateral_offset_m: null
+    drag_k: 0.03
+    outcome:
+      type: hit_player
+      time_s: 2.5
+      dist_past_net_m: 6.0
+      note: 接球者被打到後彈飛；接球者被我方隊友擋住，影片看不到
+  coaching:
+    pros:
+    - 手臂帶得好：起跳時雙臂用力往上帶
+    - 空中姿勢對：身體反弓、手肘拉得夠高
+    - 後排往前飛正確：三米線後起跳、空中前飄約 1.9m
+    cons:
+    - 落地不穩：前衝、身體前傾、單腳先著地 → 雙腳落地、屈膝吸收
+    - 擊球方向偏攔網區：球往攔網手右側飛 → 看清攔網位置，打攔網手的外側或改線
+    - 拉弓稍慢（次要）：手舉著停頓才拉弓 → 上升時就完成拉弓
+    filming: []
+  render:
+    crop:
+    - 0
+    - 300
+    - 720
+    - 860
+    frames:
+    - 40
+    - 90
+    slow: 4
+    hold_frames:
+    - 61
+    - 67
+    - 75
+    captions: []
+results:
+  fps: 29.989
+  contact_frame: 60.58
+  jump:
+    air_time: 0.6
+    jump_h: 0.441
+    apex_frame: 59.0
+    contact_after_apex: 0.053
+    reach: 2.27
+    contact_h: 2.698
+    above_net: 0.458
+  ball:
+    mode: outcome
+    y_hit: 2.083
+    fwd: 8.083
+    lat: 3.411
+    drop: 1.934
+    d: 9.029
+    t_out: 0.48
+    t_net: 0.112
+    net_frame: 63.923
+    vz0: -1.678
+    z_out: 0.764
+    v0_kmh: 77.8
+    v_avg_kmh: 67.7
+    v_end_kmh: 59.3
+    landing_past_net: 7.384
+  v0_range_kmh:
+  - 68.9
+  - 87.1
+  ability:
+  - item: 跳躍高度
+    value: 44 cm
+    level: 3
+    note: 滯空時間換算的重心上升
+  - item: 擊球高度
+    value: 2.70 m
+    level: 4
+    note: 高出網 46 cm
+  - item: 擊球時機
+    value: 晚 53 ms
+    level: 4
+    note: 相對最高點；越接近 0 越好
+  - item: 球速
+    value: 78 km/h
+    level: 4
+    note: 剛擊出時，範圍 69–87
+  - item: 落點深度
+    value: 過網 7.4 m
+    level: 4
+    note: 沒人碰時的落點（界內）
+  - item: 下壓空間
+    value: 12°
+    level: null
+    note: 能越網的最大下壓角（資訊，不評等）
+  advice:
+    優點:
+    - 擊球時機好：最高點附近觸球（晚 53 ms），跳的高度都用上
+    - 擊球點高：約 2.70 m，高出網 46 cm
+    - 球速佳：剛擊出約 78 km/h
+    - 落點深：沒人碰會落在過網 7.4 m，在對方後場
+    - 手臂帶得好：起跳時雙臂用力往上帶
+    - 空中姿勢對：身體反弓、手肘拉得夠高
+    - 後排往前飛正確：三米線後起跳、空中前飄約 1.9m
+    缺點與建議:
+    - 跳躍 44 cm（一般）→ 練最後兩步煞車、擺臂，加強下肢爆發力
+    - 後排下壓空間只有 12°：球近乎平飛 → 靠球速和落點，打後場空檔或兩人中間
+    - 落地不穩：前衝、身體前傾、單腳先著地 → 雙腳落地、屈膝吸收
+    - 擊球方向偏攔網區：球往攔網手右側飛 → 看清攔網位置，打攔網手的外側或改線
+    - 拉弓稍慢（次要）：手舉著停頓才拉弓 → 上升時就完成拉弓
+    拍攝建議:
+    - 從側面、靠近、不隔網拍：能直接量觸球點離網、看手臂是否伸直、手腕是否下壓
+    - 開 120fps 慢動作（目前 30fps），起跳、觸球幀會更準
+    - 量一下站立摸高：擊球高度不用再靠身高比例推估

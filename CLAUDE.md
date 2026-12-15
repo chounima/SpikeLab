@@ -58,7 +58,7 @@ Python：專案資料夾裡的 `.venv/Scripts/python.exe`（下面簡寫 `py`）
 
 ### 步驟 4：輸出
 - `py sl.py video <案例>` 一次產生：
-  - `out/analysis.mp4` 分析影片、`out/poster.jpg` 重點畫面
+  - `out/analysis.mp4` 分析影片、`out/clip.mp4` 沒有加工的原速特寫片段（同裁切、同幀段）、`out/poster.jpg` 重點畫面
   - `out/ability.png` 球員能力分析表：1–5 級評等＋優點／缺點與建議／拍攝建議（評等區間與自動建言在 `spikelab/ability.py`，依 `player.gender` 男女不同）
   - `out/params.yaml` 這次匯出用的全部參數＋結果（存檔紀錄；可重用的設定是 `case.yaml`）
   - `out/report.md`

@@ -1,0 +1,348 @@
+# SpikeLab 匯出參數（存檔紀錄）
+# 同一支影片要重跑時，用的是 cases/<案例>/case.yaml，不是這個檔
+# inputs = 產生影片當下的 case.yaml 內容；results = 計算結果
+exported_at: '2026-12-15T14:34:40'
+tool_commit: e33f1eb
+case: 2026-12-15_v2
+video: D:/volleyball2.mp4
+video_sha1: e2482e1b0212a675371794dd46850f80d1f54ebf
+outputs:
+- analysis.mp4
+- clip.mp4
+- poster.jpg
+- report.md
+- ability.png
+inputs:
+  name: 後排攻擊 2026-12-15（面向鏡頭）
+  video: D:/volleyball2.mp4
+  video_sha1: e2482e1b0212a675371794dd46850f80d1f54ebf
+  fps: null
+  player:
+    description: 對面場、藍色標誌桿左邊、深色上衣，面向鏡頭扣球（第 18–27 幀）
+    gender: male
+    height_m: 1.72
+    standing_reach_m: null
+    reach_ratio: 1.32
+  court:
+    net_height_m: 2.24
+  attack:
+    type: back_row
+    takeoff_frame: 17.5
+    landing_frame: 35.5
+    contact_frame: 27.5
+    contact_time_s: 0.92
+    takeoff_dist_from_net_m: 3.3
+    landing_dist_from_net_m: 1.4
+  camera:
+    view: front
+    dist_to_net_m: 12.0
+    height_m: 0.96
+    model:
+      focal_px: 660
+      cx: null
+      horizon_y: 420
+      ref_frame: 27
+      pan_band:
+      - 150
+      - 330
+  scale:
+    cm_per_px: 1.82
+    source: 網上下緣 1m ≈ 55px（第 14–28 幀）；扣球者觸球時頭到腳約 85px（1.72m）→ 離鏡頭約 13.8m，與後排前飄一致。焦距約
+      660px
+  ball:
+    hit_px:
+    - 347
+    - 341
+    track_px:
+      28:
+      - 344
+      - 343
+      29:
+      - 330
+      - 343
+      30:
+      - 316
+      - 346
+      31:
+      - 301
+      - 348
+      32:
+      - 290
+      - 350
+      33:
+      - 272
+      - 358
+      35:
+      - 232
+      - 379
+      36:
+      - 211
+      - 389
+      37:
+      - 186
+      - 409
+      38:
+      - 157
+      - 427
+    uncertain_px:
+      34:
+      - 252
+      - 368
+    visible_until_frame: 38
+    net_cross_height_m: 2.27
+    net_cross_frame: null
+    lateral_offset_m: 3.9
+    drag_k: 0.03
+    outcome:
+      type: hit_player
+      time_s: 1.345
+      dist_past_net_m: 5.7
+      note: 背號 1 號在三米線和底線中間接起（低姿勢、手臂約 0.6–0.8m 高）；第 39–42 幀球被她身體擋住，第 43 幀彈起
+  coaching:
+    pros:
+    - 擺臂起跳：雙臂一起帶過頭（第 17–18 幀），起跳有用到手臂
+    - 空中反弓明顯：小腿後收、身體成弓形，蓄力足夠
+    cons:
+    - 過網太貼網帶：只高出網帶約 2–3cm，差一點就掛網 → 後排攻擊多往上帶一點弧度，寧可過網高 20–30cm
+    filming:
+    - 落地被我方前排擋住：鏡頭往旁邊移一點，起跳到落地都要拍到（這次落地幀是推算）
+  render:
+    crop:
+    - 0
+    - 250
+    - 512
+    - 620
+    frames:
+    - 8
+    - 50
+    slow: 4
+    hold_frames:
+    - 27
+    - 38
+    - 40
+    captions: []
+  receive:
+    player:
+      name: 背號 1 號
+      description: 我方後排、背對鏡頭的 1 號女生，在三米線和底線中間接起扣球
+      gender: female
+      height_m: null
+    attack_contact_frame: null
+    ready_frame: 24
+    contact_time_s: 1.345
+    incoming_kmh: null
+    contact:
+      feet_px:
+      - 118
+      - 531
+      feet_frame: 38
+      forward_m: 0.5
+      height_m: 0.7
+    contact_weight: 10
+    pass_track_px:
+      43:
+      - 140
+      - 380
+      44:
+      - 139
+      - 362
+      45:
+      - 155
+      - 341
+      46:
+      - 159
+      - 327
+      47:
+      - 167
+      - 309
+      48:
+      - 166
+      - 301
+      50:
+      - 188
+      - 283
+      51:
+      - 184
+      - 264
+      52:
+      - 188
+      - 257
+      53:
+      - 189
+      - 256
+      54:
+      - 201
+      - 246
+      55:
+      - 204
+      - 243
+      56:
+      - 200
+      - 236
+      57:
+      - 202
+      - 235
+      58:
+      - 207
+      - 236
+      59:
+      - 215
+      - 233
+      60:
+      - 218
+      - 233
+      61:
+      - 220
+      - 235
+      62:
+      - 223
+      - 235
+      63:
+      - 228
+      - 235
+      64:
+      - 228
+      - 236
+      65:
+      - 230
+      - 237
+      66:
+      - 234
+      - 245
+      67:
+      - 235
+      - 246
+      68:
+      - 239
+      - 250
+      69:
+      - 244
+      - 256
+      70:
+      - 251
+      - 262
+      71:
+      - 251
+      - 268
+      72:
+      - 252
+      - 277
+      73:
+      - 255
+      - 284
+      74:
+      - 257
+      - 292
+      75:
+      - 262
+      - 300
+      76:
+      - 261
+      - 312
+      77:
+      - 268
+      - 318
+      78:
+      - 271
+      - 331
+      79:
+      - 276
+      - 339
+    setter:
+      frame: 83
+      feet_px:
+      - 277
+      - 491
+      feet_frame: 76
+      height_m: 1.85
+      anchor_weight: 20
+    target:
+      dist_from_net_m: 1.0
+      lateral_m: null
+    coaching:
+      pros: []
+      cons:
+      - 接完幾乎坐下去（第 44–51 幀）：重心掉太低、下一拍起不來 → 屈膝吸收就好，接完馬上回準備姿勢
+      filming: []
+    render:
+      crop:
+      - 0
+      - 150
+      - 512
+      - 620
+      frames: null
+      slow: 3
+      hold_frames: []
+      captions: []
+results:
+  fps: 30.0
+  contact_frame: 27.6
+  jump:
+    air_time: 0.6
+    jump_h: 0.441
+    apex_frame: 26.5
+    contact_after_apex: 0.037
+    reach: 2.27
+    contact_h: 2.705
+    above_net: 0.465
+  ball:
+    mode: outcome
+    y_hit: 2.134
+    fwd: 7.834
+    lat: 3.9
+    drop: 2.436
+    d: 9.129
+    t_out: 0.425
+    t_net: 0.104
+    net_frame: 30.735
+    vz0: -3.649
+    z_out: 0.269
+    v0_kmh: 89.0
+    v_avg_kmh: 77.3
+    v_end_kmh: 67.6
+    landing_past_net: 6.037
+  v0_range_kmh:
+  - 78.7
+  - 100.3
+  ability:
+  - item: 跳躍高度
+    value: 44 cm
+    level: 3
+    note: 滯空時間換算的重心上升
+  - item: 擊球高度
+    value: 2.70 m
+    level: 4
+    note: 高出網 46 cm
+  - item: 擊球時機
+    value: 晚 37 ms
+    level: 5
+    note: 相對最高點；越接近 0 越好
+  - item: 球速
+    value: 89 km/h
+    level: 4
+    note: 剛擊出時，範圍 79–100
+  - item: 落點深度
+    value: 過網 6.0 m
+    level: 4
+    note: 沒人碰時的落點（界內）
+  - item: 下壓空間
+    value: 12°
+    level: null
+    note: 能越網的最大下壓角（資訊，不評等）
+  advice:
+    優點:
+    - 擊球時機好：最高點附近觸球（晚 37 ms），跳的高度都用上
+    - 擊球點高：約 2.70 m，高出網 46 cm
+    - 球速佳：剛擊出約 89 km/h
+    - 落點深：沒人碰會落在過網 6.0 m，在對方後場
+    - 擺臂起跳：雙臂一起帶過頭（第 17–18 幀），起跳有用到手臂
+    - 空中反弓明顯：小腿後收、身體成弓形，蓄力足夠
+    缺點與建議:
+    - 跳躍 44 cm（一般）→ 練最後兩步煞車、擺臂，加強下肢爆發力
+    - 後排下壓空間只有 12°：球近乎平飛 → 靠球速和落點，打後場空檔或兩人中間
+    - 過網太貼網帶：只高出網帶約 2–3cm，差一點就掛網 → 後排攻擊多往上帶一點弧度，寧可過網高 20–30cm
+    拍攝建議:
+    - 從側面、靠近、不隔網拍：能直接量觸球點離網、看手臂是否伸直、手腕是否下壓
+    - 開 120fps 慢動作（目前 30fps），起跳、觸球幀會更準
+    - 量一下站立摸高：擊球高度不用再靠身高比例推估
+    - 落地被我方前排擋住：鏡頭往旁邊移一點，起跳到落地都要拍到（這次落地幀是推算）

@@ -156,6 +156,19 @@ class VideoOut:
         return self.dest
 
 
+def export_clip(video, crop, frames, dest):
+    """沒有加工的原速特寫片段：跟分析影片同一個裁切範圍、同一段幀，不放大、不標註、不慢動作。"""
+    x0, y0, x1, y1 = crop
+    x1 -= (x1 - x0) % 2          # 編碼器要偶數寬高
+    y1 -= (y1 - y0) % 2
+    f0, f1 = frames
+    out = VideoOut(dest, video.fps, (x1 - x0, y1 - y0))
+    for f in range(int(f0), int(f1) + 1):
+        out.write(video.frame(f)[y0:y1, x0:x1])
+    out.close()
+    return dest, out.codec, (int(f0), int(f1))
+
+
 def crop_of(cfg, video):
     c = (cfg.get("render") or {}).get("crop")
     return tuple(c) if c else (0, 0, video.w, video.h)
