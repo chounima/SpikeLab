@@ -64,6 +64,19 @@ Python：專案資料夾裡的 `.venv/Scripts/python.exe`（下面簡寫 `py`）
   - `out/report.md`
 - 交付前用 Read 看 `poster.jpg` 和 `ability.png`，確認標籤沒有重疊、數字合理
 
+## 接球分析（同一支影片改分析接球的人）
+寫在同一份 `case.yaml` 的 `receive:` 區塊（不用另開案例）；`py sl.py receive <案例>` 一次輸出 `receive_*` 全部檔案。
+1. **先做相機模型** `camera.model`（focal_px、horizon_y、ref_frame）：
+   - focal_px = 網上下緣 1m 的像素 × 鏡頭到網距離
+   - horizon_y：網帶、網下緣與鏡頭高度對出來，再用 `py sl.py locate <案例> --frame f --px x,y` 驗證站在地上的人（腳 = 高度 0）的位置合不合理
+2. 接球點：`contact.feet_px` + `feet_frame` + `forward_m`（手在身體前方，往網的方向）
+3. 降好重心的幀 `ready_frame`、接到球的時間（使用者提供）
+4. 一傳軌跡：`py sl.py track` → `pass_track_px`
+5. 舉球員：碰到球的幀 `setter.frame`、站著時的腳 `feet_px`（落點以舉球員位置為準）
+6. 看 sheet 寫 `receive.coaching`（同扣球的規則，不要跟自動建言重複）
+7. `py sl.py receive` → 用 Read 看 `receive_poster.jpg`、`receive_ability.png`
+- 擬合會跑兩次：有／沒有舉球員約束，報告列兩者當範圍；兩者差很多（例如畫素誤差多 1px 以上）要跟使用者說
+
 ## 錯路清單（2026-12-14 第一個案例踩過的，不要再犯）
 
 1. **裁切範圍沒先確認**：第一次放大裁到上方看板。先看全片 sheet 決定 crop。
@@ -75,6 +88,13 @@ Python：專案資料夾裡的 `.venv/Scripts/python.exe`（下面簡寫 `py`）
 7. **使用者的描述和物理對不上時**（「第 67 幀已到三米線」→ 會出界 4m）：把矛盾講清楚，列出可能情況，請使用者提供能分辨的資訊（例如被打到的高度），不要直接採用或否定。
 8. **中文路徑**：`cv2.imwrite` 會靜默失敗 → 用 `io.imwrite`；影片先寫到英文暫存路徑再搬（`io.VideoOut` 已處理）。
 9. **matplotlib 字型缺 `≈`**：中文字型（微軟正黑體）沒有這個符號，寫「約」。
+
+2026-12-15 第二個案例（鏡頭在接球方、扣球者面向鏡頭）：
+10. **預設過網高度沒對照畫面**：用 2.4m 算，模型在第 38 幀比畫面高 40cm；畫面上球其實貼網帶過（約 2.26m）。→ 球往鏡頭飛時，用 3D 擬合（geometry.fit）對照畫面軌跡。
+11. **單鏡頭擬合沒有深度**：不給起點，擬合會把整條軌跡縮到很近、球速算成 30 km/h。→ 起點（觸球點）一定要用身體大小或腳的位置固定住。
+12. **腳離地平線很近時，用腳推深度很不準**：對面場的人，腳的 y 差 5px 就差 2.5m。→ 遠處的人用身高像素推深度；近處（鏡頭這側）的腳才可靠。
+13. **手持鏡頭會平移**：第 27→40 幀平移約 20px，不修正會把橫向距離算錯。→ `Cam.load_pan` 用背景相位相關修正。
+14. **用 Edit 刪 YAML 的整行時連換行一起刪**：`filming:` 被接到上一行尾巴，能力表悄悄少了一段。→ 改完 case.yaml 跑一次、看輸出。
 
 ## 報告原則
 - 每個數字標來源：**量測／提供／假設／推算**
@@ -91,6 +111,9 @@ Python：專案資料夾裡的 `.venv/Scripts/python.exe`（下面簡寫 `py`）
 - `spikelab/report.py`：Markdown 報告、缺少的參數清單、匯出參數檔
 - `spikelab/ability.py`：能力評等（1–5 級）與能力分析表圖卡
 - `spikelab/render.py`：分析影片與重點畫面
+- `spikelab/geometry.py`：相機模型（像素 ↔ 場地位置）、鏡頭平移、3D 彈道擬合（scipy）
+- `spikelab/receive.py`：接球分析（反應、判斷時機、卸力、一傳高度、到位）與接球能力表
+- `spikelab/render_receive.py`：接球分析影片與重點畫面
 - `cases/<案例>/case.yaml`：每個案例的所有設定；`out/` 是輸出
 - `cases/_template/case.yaml`：新案例範本（每個欄位都有註解）
 
@@ -98,3 +121,4 @@ Python：專案資料夾裡的 `.venv/Scripts/python.exe`（下面簡寫 `py`）
 - 側拍影片：可以直接量往前速度和擊球點，physics 的 `net_cross_frame` 模式可用，但還沒用真實側拍案例驗證
 - 3D 圖（第一個案例做過一次，在對話暫存檔，沒有放進專案）
 - 自動偵測起跳／落地（目前靠 sheet 人工判斷）
+- 扣球的 3D 擬合指令化：geometry.fit 已能用，但扣球的 `ball` 還是用 outcome 自洽解；第二個案例的過網高度／橫向是另外跑擬合後手動填的

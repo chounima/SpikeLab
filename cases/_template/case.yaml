@@ -33,6 +33,12 @@ camera:
   view: behind              # behind（從後面拍）/ side（側拍）/ front
   dist_to_net_m: null       # [假設] 鏡頭到網的距離
   height_m: null            # [假設] 鏡頭高度
+  model:                    # 單鏡頭 3D 用（locate、receive、軌跡擬合）；扣球分析不需要
+    focal_px: null          # [推算] 網上下緣 1m 的像素 × 鏡頭到網距離
+    cx: null                # null = 畫面寬度一半
+    horizon_y: null         # [推算] 地平線 y：用網帶、網下緣（1m 差）與鏡頭高度對出來，再用站在地上的人驗證
+    ref_frame: null         # 世界座標的基準幀（鏡頭平移以這幀為 0），通常用扣球觸球幀
+    pan_band: null          # [y0, y1] 估鏡頭平移的背景橫帶；null = 畫面高度 15%–36%
 
 scale:
   cm_per_px: null           # [量測] 每像素幾公分（在網子那個深度）
@@ -64,3 +70,36 @@ render:
   slow: 4                   # 每幀重複幾次（4 = 0.25 倍慢動作）
   hold_frames: []           # 在這些幀停 1 秒；空的 = 觸球、可見最後一幀、outcome
   captions: []              # 自訂字幕 [[起始幀, "文字"], ...]；空的 = 自動產生
+
+# ------------------------------------------------------------
+# 接球分析（sl.py receive）：沒有要分析接球就整段刪掉或留 null
+# 需要上面的 camera.model；同一顆扣球有分析的話，來球速度和對方觸球幀自動沿用
+# ------------------------------------------------------------
+receive: null
+#  player:
+#    name: 背號 1 號
+#    description: 我方後排、背對鏡頭
+#    gender: female
+#    height_m: null
+#  attack_contact_frame: null      # null = 用 attack 的觸球幀
+#  ready_frame: null               # [量測] 降好重心的幀
+#  contact_time_s: null            # [提供] 接到球的秒數（或 contact_frame）
+#  incoming_kmh: null              # null = 用扣球模型到達時球速
+#  contact:                        # 接球點：dist_from_net_m/lateral_m 直接給，或用腳推
+#    feet_px: [x, y]               # [量測] 兩腳中點
+#    feet_frame: null
+#    forward_m: 0.5                # [假設] 手臂在身體前方多少（往網的方向）
+#    height_m: 0.7                 # [假設] 接球高度
+#  contact_weight: 10              # 接球點約束強度
+#  pass_track_px: {}               # [量測] 一傳的球（sl.py track）
+#  setter:                         # 舉球員（一傳落點）
+#    frame: null                   # [量測] 舉球員碰到球的幀
+#    feet_px: [x, y]               # [量測] 舉球員站著時的腳
+#    feet_frame: null
+#    height_m: 2.0                 # [推算] 托球點高度
+#    anchor_weight: 20             # 把舉球員位置當軌跡終點約束（0 = 只用畫面軌跡）
+#  target:
+#    dist_from_net_m: 1.0          # [假設] 理想一傳離網距離
+#    lateral_m: null
+#  coaching: {pros: [], cons: [], filming: []}
+#  render: {crop: null, frames: null, slow: 3, hold_frames: [], captions: []}

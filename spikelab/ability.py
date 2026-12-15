@@ -172,11 +172,22 @@ def _wrap(text, font, width, d):
 
 
 def card(cfg, rows, res, dest):
-    """能力分析表圖卡（PNG）：評等表 ＋ 優點／缺點與建議／拍攝建議。"""
+    """扣球能力分析表圖卡（PNG）：評等表 ＋ 優點／缺點與建議／拍攝建議。"""
+    p = cfg["player"]
+    sub = cfg["name"]
+    if p.get("height_m"):
+        sub += f"　身高 {p['height_m'] * 100:.0f} cm"
+    sub += f"　網高 {cfg['court']['net_height_m']} m　" + ("後排攻擊" if cfg["attack"].get("type") == "back_row" else "前排攻擊")
+    return draw_card("球員能力分析表", sub, rows, advice(cfg, res, rows),
+                     f"評等為{_ref(cfg)}；數字來源與誤差見 report.md", dest)
+
+
+def draw_card(title, sub, rows, adv, foot, dest):
+    """通用能力表圖卡：rows = [(項目, 數值, 等級|None, 說明)]，adv = (優點, 缺點與建議, 拍攝建議)。"""
     f = {s: ImageFont.truetype(FONT, s) for s in (22, 24, 26, 30)}
     fb = {s: ImageFont.truetype(FONT_BOLD, s) for s in (26, 30, 34, 40)}
     W, row_h, top = 1200, 84, 190
-    pros, cons, tips = advice(cfg, res, rows)
+    pros, cons, tips = adv
     sections = [("優點", pros, (40, 130, 200)), ("缺點與建議", cons, (210, 70, 60)),
                 ("拍攝建議", tips, (110, 110, 110))]
     meas = ImageDraw.Draw(Image.new("RGB", (10, 10)))
@@ -187,12 +198,7 @@ def card(cfg, rows, res, dest):
     img = Image.new("RGB", (W, H), (250, 250, 246))
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, W, 120], fill=(28, 40, 70))
-    d.text((36, 22), "球員能力分析表", font=fb[40], fill=(255, 255, 255))
-    p = cfg["player"]
-    sub = cfg["name"]
-    if p.get("height_m"):
-        sub += f"　身高 {p['height_m'] * 100:.0f} cm"
-    sub += f"　網高 {cfg['court']['net_height_m']} m　" + ("後排攻擊" if cfg["attack"].get("type") == "back_row" else "前排攻擊")
+    d.text((36, 22), title, font=fb[40], fill=(255, 255, 255))
     d.text((36, 76), sub, font=f[26], fill=(200, 210, 230))
     cols = (36, 240, 470, 760)
     for x, h in zip(cols, ("項目", "數值", "等級", "說明")):
@@ -224,6 +230,6 @@ def card(cfg, rows, res, dest):
                 d.text((50, y), ln, font=f[24], fill=(40, 40, 40))
                 y += 36
         y += 10
-    d.text((36, H - 40), f"評等為{_ref(cfg)}；數字來源與誤差見 report.md", font=f[22], fill=(130, 130, 130))
+    d.text((36, H - 40), foot, font=f[22], fill=(130, 130, 130))
     imwrite(dest, cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR))
     return dest
